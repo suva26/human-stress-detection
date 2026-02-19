@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Home — Human Stress Level Detection{% endblock %}
+
+{% block content %}
+<style>
+.hero {
+  min-height: calc(100vh - 66px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 60px 32px;
+  text-align: center; flex-direction: column;
+}
+.hero-title {
+  font-size: clamp(44px, 7.5vw, 92px);
+  font-weight: 900; line-height: 1.02;
+  letter-spacing: -.04em; margin-bottom: 24px;
+}
+.hero-title .grad {
+  background: linear-gradient(130deg, var(--accent2), var(--accent) 50%, var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-sub {
+  font-size: 17px; color: var(--muted2); max-width: 580px;
+  line-height: 1.8; margin-bottom: 44px;
+}
+.cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 68px; }
+.hero-stats { display: flex; gap: 52px; justify-content: center; flex-wrap: wrap; }
+.hst-val {
+  font-size: 42px; font-weight: 900; letter-spacing: -.03em;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hst-lbl { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--muted); margin-top: 4px; letter-spacing: .07em; }
+
+.features-section { padding: 80px 0; }
+.section-header { text-align: center; margin-bottom: 52px; }
+.features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.feat-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px; transition: all .3s; cursor: default;
+}
+.feat-card:hover { border-color: var(--border-h); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.feat-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+.feat-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+.feat-desc { font-size: 13px; color: var(--muted2); line-height: 1.75; }
+
+.how-section { padding: 60px 0 100px; }
+.steps-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 44px; }
+.step-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 18px; padding: 24px; text-align: center; transition: all .3s;
+}
+.step-card:hover { border-color: var(--border-h); }
+.step-num {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: grid; place-items: center;
+  font-weight: 900; font-size: 18px; color: #05070f;
+  margin: 0 auto 16px;
+}
+.step-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.step-desc  { font-size: 12px; color: var(--muted2); line-height: 1.7; }
+
+@media(max-width:960px){ .features-grid{grid-template-columns:1fr 1fr;} .steps-grid{grid-template-columns:1fr 1fr;} }
+@media(max-width:600px){ .features-grid,.steps-grid{grid-template-columns:1fr;} .hero-stats{gap:28px;} }
+</style>
+
+<section class="hero">
+  <div class="chip chip-cyan chip-pulse fade-up" style="margin-bottom:28px">AI-Powered · Random Forest · Real-Time Detection</div>
+  <h1 class="hero-title fade-up delay-1">
+    Human Stress<br/><span class="grad">Level Detection</span>
+  </h1>
+  <p class="hero-sub fade-up delay-2">
+    A machine learning system trained on <strong style="color:var(--text)">500,000 physiological samples</strong>
+    using Random Forest Classification to detect Low, Medium, and High stress levels in real time.
+  </p>
+  <div class="cta-row fade-up delay-3">
+    <a href="/detect"     class="btn-primary">🔍 Start Detection</a>
+    <a href="/model-info" class="btn-outline">📊 View Model Info</a>
+  </div>
+  <div class="hero-stats fade-up delay-4">
+    <div><div class="hst-val">500K</div><div class="hst-lbl">Training Samples</div></div>
+    <div><div class="hst-val">{{ meta.accuracy }}%</div><div class="hst-lbl">Test Accuracy</div></div>
+    <div><div class="hst-val">150</div><div class="hst-lbl">Decision Trees</div></div>
+    <div><div class="hst-val">9</div><div class="hst-lbl">Bio-Features</div></div>
+  </div>
+</section>
+
+<div class="wrapper">
+  <section class="features-section">
+    <div class="section-header">
+      <span class="section-tag">Core Capabilities</span>
+      <h2 class="section-title">Built for precision,<br/>designed for clarity</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card"><span class="feat-icon">🧬</span><div class="feat-title">9 Physiological Features</div><div class="feat-desc">Heart rate, cortisol, skin conductance, sleep hours, breathing rate, blood pressure, body temperature, activity and mood — complete biometric picture.</div></div>
+      <div class="feat-card"><span class="feat-icon">🌲</span><div class="feat-title">Random Forest Classifier</div><div class="feat-desc">150 independent decision trees, max depth 12, class-balanced weighting, and StandardScaler normalization for robust, high-accuracy results.</div></div>
+      <div class="feat-card"><span class="feat-icon">⚡</span><div class="feat-title">Real-Time Prediction</div><div class="feat-desc">Get Low / Medium / High stress classification instantly with full per-class confidence probability scores shown in an intuitive UI.</div></div>
+      <div class="feat-card"><span class="feat-icon">📈</span><div class="feat-title">Session Analytics</div><div class="feat-desc">Every prediction is tracked. Visit the Results page to see your prediction history, distribution charts, and session statistics.</div></div>
+      <div class="feat-card"><span class="feat-icon">🎯</span><div class="feat-title">{{ meta.accuracy }}% Accuracy</div><div class="feat-desc">Trained on 400,000 samples, validated on 100,000 held-out records using stratified splits and class-balanced ensemble learning.</div></div>
+      <div class="feat-card"><span class="feat-icon">💡</span><div class="feat-title">Health Recommendations</div><div class="feat-desc">Each prediction is paired with evidence-based, actionable health advice tailored specifically to your detected stress classification.</div></div>
+    </div>
+  </section>
+
+  <section class="how-section">
+    <div class="section-header">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">Four simple steps</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><div class="step-title">Enter Readings</div><div class="step-desc">Input 9 physiological measurements or choose a quick preset to simulate a stress scenario.</div></div>
+      <div class="step-card"><div class="step-num">2</div><div class="step-title">Normalize</div><div class="step-desc">Values are standardized using mean and std parameters derived from 500,000 training samples via StandardScaler.</div></div>
+      <div class="step-card"><div class="step-num">3</div><div class="step-title">Forest Votes</div><div class="step-desc">150 decision trees each classify your reading. The majority class wins with full probability distribution output.</div></div>
+      <div class="step-card"><div class="step-num">4</div><div class="step-title">Get Results</div><div class="step-desc">Receive your stress level, confidence breakdown, health recommendation, and session history — all tracked live.</div></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

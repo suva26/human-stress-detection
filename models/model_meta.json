@@ -1,0 +1,75 @@
+{
+  "accuracy": 99.838,
+  "n_samples": 500000,
+  "n_train": 400000,
+  "n_test": 100000,
+  "n_trees": 150,
+  "max_depth": 12,
+  "features": [
+    "heart_rate",
+    "skin_conductance",
+    "cortisol_level",
+    "sleep_hours",
+    "breathing_rate",
+    "blood_pressure",
+    "body_temp",
+    "activity_level",
+    "mood_score"
+  ],
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "importances": {
+    "heart_rate": 0.069289,
+    "skin_conductance": 0.220904,
+    "cortisol_level": 0.341022,
+    "sleep_hours": 0.004532,
+    "breathing_rate": 0.075162,
+    "blood_pressure": 0.017684,
+    "body_temp": 0.000513,
+    "activity_level": 0.022575,
+    "mood_score": 0.248319
+  },
+  "confusion_matrix": [
+    [
+      24955,
+      0,
+      33
+    ],
+    [
+      0,
+      39894,
+      63
+    ],
+    [
+      20,
+      46,
+      34989
+    ]
+  ],
+  "scaler_mean": [
+    80.996942,
+    4.253617,
+    17.300439,
+    6.309381,
+    17.655742,
+    127.304995,
+    36.854725,
+    4.711334,
+    5.578653
+  ],
+  "scaler_std": [
+    14.110531,
+    2.375589,
+    7.688821,
+    1.425409,
+    4.060953,
+    15.135716,
+    0.38258,
+    2.474318,
+    2.391956
+  ],
+  "training_time": 30.0
+}

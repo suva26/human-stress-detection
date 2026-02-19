@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block title %}Detect — Human Stress Level Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+.detect-page { padding: 40px 0 80px; }
+.page-hdr { margin-bottom: 36px; }
+.page-hdr h1 { font-size: clamp(26px,4vw,40px); font-weight: 800; letter-spacing: -.03em; }
+.page-hdr p  { font-size: 13px; color: var(--muted2); font-family: 'Space Mono', monospace; margin-top: 8px; }
+
+.detect-grid { display: grid; grid-template-columns: 1fr 400px; gap: 22px; align-items: start; }
+
+/* Presets */
+.preset-row { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
+.preset {
+  padding: 8px 18px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid; transition: all .2s; font-family: 'Outfit', sans-serif;
+}
+.preset-low   { color:var(--green);  border-color:rgba(0,245,160,.3);  background:rgba(0,245,160,.06); }
+.preset-med   { color:var(--yellow); border-color:rgba(255,209,102,.3); background:rgba(255,209,102,.06); }
+.preset-high  { color:var(--red);    border-color:rgba(255,71,87,.3);   background:rgba(255,71,87,.06); }
+.preset:hover { transform: scale(1.04); }
+.preset:active{ transform: scale(.97); }
+
+/* Inputs grid */
+.inputs-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+
+/* Analyze btn */
+.analyze-btn {
+  width: 100%; padding: 15px; border-radius: 12px; border: none;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #05070f; font-family: 'Outfit', sans-serif;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  letter-spacing: .04em; text-transform: uppercase;
+  transition: all .2s; box-shadow: 0 8px 28px rgba(0,229,255,.2);
+}
+.analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(0,229,255,.3); }
+.analyze-btn:active{ transform: translateY(0) scale(.98); }
+.analyze-btn.loading { opacity:.7; pointer-events:none; }
+
+/* Result card */
+.result-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  transition: border-color .45s, box-shadow .45s;
+}
+.result-top {
+  padding: 34px 26px; text-align: center; position: relative; overflow: hidden;
+  transition: background .4s;
+}
+.result-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  transition: background .4s;
+}
+.r-emoji {
+  width: 88px; height: 88px; border-radius: 24px;
+  display: grid; place-items: center; font-size: 42px;
+  margin: 0 auto 16px; position: relative; z-index: 1;
+  transition: background .4s, box-shadow .4s;
+  background: rgba(255,255,255,.04);
+}
+.r-label {
+  font-size: 34px; font-weight: 900; letter-spacing: -.03em;
+  position: relative; z-index: 1; color: var(--muted2);
+  transition: color .4s;
+}
+.r-conf {
+  font-size: 12px; font-family: 'Space Mono', monospace;
+  color: var(--muted); margin-top: 8px; position: relative; z-index: 1;
+}
+
+.result-body { padding: 22px 26px; border-top: 1px solid var(--border); }
+.prob-row { margin-bottom: 13px; }
+.prob-row-head {
+  display: flex; justify-content: space-between;
+  font-size: 12px; font-family: 'Space Mono', monospace; margin-bottom: 5px;
+}
+.bar-track { height: 6px; background: rgba(255,255,255,.05); border-radius: 3px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 3px; width: 0%; transition: width .9s cubic-bezier(.2,.8,.3,1); }
+.bf-g { background: linear-gradient(90deg, rgba(0,245,160,.4), var(--green)); }
+.bf-y { background: linear-gradient(90deg, rgba(255,209,102,.4), var(--yellow)); }
+.bf-r { background: linear-gradient(90deg, rgba(255,71,87,.4), var(--red)); }
+
+.tips-box { font-size: 13px; color: #8a96ae; line-height: 1.8; font-family: 'Space Mono', monospace; margin-top: 18px; }
+.tips-box strong { color: var(--text); }
+
+/* History */
+.hist-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 24px; margin-top: 18px; }
+.hist-list  { list-style: none; margin-top: 8px; }
+.hist-item  { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.hist-item:last-child { border-bottom: none; }
+.hist-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.hist-main  { font-size: 11px; font-family: 'Space Mono', monospace; flex: 1; }
+.hist-time  { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; }
+.empty-msg  { font-size: 12px; font-family: 'Space Mono', monospace; color: var(--muted); text-align: center; padding: 18px 0; }
+
+@media(max-width:900px) { .detect-grid { grid-template-columns: 1fr; } .inputs-2col { grid-template-columns: 1fr 1fr; } }
+@media(max-width:540px) { .inputs-2col { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+  <div class="detect-page">
+    <div class="page-hdr fade-up">
+      <h1>Stress Detection</h1>
+      <p>// Enter physiological readings → click Analyze → get instant classification</p>
+    </div>
+
+    <div class="detect-grid">
+      <!-- ── LEFT: INPUT ── -->
+      <div class="panel fade-up delay-1">
+        <div class="panel-head">Quick Presets</div>
+        <div class="preset-row">
+          <button class="preset preset-low"  onclick="fillPreset('low')">😌 Relaxed State</button>
+          <button class="preset preset-med"  onclick="fillPreset('medium')">😐 Moderate Stress</button>
+          <button class="preset preset-high" onclick="fillPreset('high')">😰 High Stress</button>
+        </div>
+
+        <div class="panel-head">Physiological Readings</div>
+        <div class="inputs-2col">
+          <div class="input-group">
+            <label>Heart Rate</label>
+            <input type="number" id="heart_rate" value="72" min="40" max="160"/>
+            <span class="unit">BPM</span>
+          </div>
+          <div class="input-group">
+            <label>Blood Pressure</label>
+            <input type="number" id="blood_pressure" value="118" min="80" max="200"/>
+            <span class="unit">mmHg</span>
+          </div>
+          <div class="input-group">
+            <label>Breathing Rate</label>
+            <input type="number" id="breathing_rate" value="15" min="8" max="35"/>
+            <span class="unit">br/min</span>
+          </div>
+          <div class="input-group">
+            <label>Skin Conductance</label>
+            <input type="number" id="skin_conductance" step="0.1" value="2.5" min="0.1" max="15"/>
+            <span class="unit">µS</span>
+          </div>
+          <div class="input-group">
+            <label>Cortisol Level</label>
+            <input type="number" id="cortisol_level" step="0.5" value="12" min="2" max="45"/>
+            <span class="unit">µg/dL</span>
+          </div>
+          <div class="input-group">
+            <label>Body Temperature</label>
+            <input type="number" id="body_temp" step="0.1" value="36.7" min="35" max="40"/>
+            <span class="unit">°C</span>
+          </div>
+          <div class="input-group">
+            <label>Sleep Hours</label>
+            <input type="number" id="sleep_hours" step="0.5" value="7" min="1" max="12"/>
+            <span class="unit">hrs</span>
+          </div>
+          <div class="input-group">
+            <label>Activity Level</label>
+            <input type="number" id="activity_level" step="0.5" value="6" min="0" max="10"/>
+            <span class="unit">/ 10</span>
+          </div>
+        </div>
+
+        <div class="range-group" style="margin-bottom:24px">
+          <div class="rg-head">
+            <span>Mood Score</span>
+            <span class="range-val" id="mood-val">7.0</span>
+          </div>
+          <input type="range" id="mood_score" min="1" max="10" step="0.5" value="7"
+                 oninput="updateRange(this,'mood-val')"/>
+          <div style="display:flex;justify-content:space-between;margin-top:5px;">
+            <span style="font-size:9px;font-family:'Space Mono',monospace;color:var(--muted)">VERY BAD (1)</span>
+            <span style="font-size:9px;font-family:'Space Mono',monospace;color:var(--muted)">EXCELLENT (10)</span>
+          </div>
+        </div>
+
+        <button class="analyze-btn" id="analyze-btn" onclick="analyze()">
+          🔍 Analyze Stress Level
+        </button>
+      </div>
+
+      <!-- ── RIGHT: RESULT ── -->
+      <div>
+        <div class="result-card fade-up delay-2" id="result-card">
+          <div class="result-top">
+            <div class="result-glow" id="rg"></div>
+            <div class="r-emoji" id="r-emoji">⏳</div>
+            <div class="r-label" id="r-label">Awaiting Analysis</div>
+            <div class="r-conf"  id="r-conf">Enter readings &amp; press Analyze</div>
+          </div>
+          <div class="result-body">
+            <div class="panel-head" style="margin-bottom:14px">Confidence Distribution</div>
+            <div class="prob-row">
+              <div class="prob-row-head">
+                <span style="color:var(--green)">😌 Low Stress</span>
+                <span id="p-low" style="color:var(--muted)">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bf-g" id="b-low"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-row-head">
+                <span style="color:var(--yellow)">😐 Medium Stress</span>
+                <span id="p-medium" style="color:var(--muted)">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bf-y" id="b-medium"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-row-head">
+                <span style="color:var(--red)">😰 High Stress</span>
+                <span id="p-high" style="color:var(--muted)">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bf-r" id="b-high"></div></div>
+            </div>
+            <div class="panel-head" style="margin:18px 0 10px">Clinical Recommendation</div>
+            <div class="tips-box" id="tips-box">Your recommendation will appear after analysis.</div>
+          </div>
+        </div>
+
+        <div class="hist-card fade-up delay-3">
+          <div class="panel-head">Session History</div>
+          <ul class="hist-list" id="hist-list">
+            <li class="empty-msg">No analyses yet this session</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const COLORS = {Low:'#00f5a0', Medium:'#ffd166', High:'#ff4757'};
+const GLOWS  = {Low:'rgba(0,245,160,.12)', Medium:'rgba(255,209,102,.12)', High:'rgba(255,71,87,.12)'};
+const EMOJIS = {Low:'😌', Medium:'😐', High:'😰'};
+const TIPS   = {
+  Low:    `<strong>All clear 🌿</strong> — your biometrics reflect a calm, balanced state. Maintain sleep hygiene, keep up physical activity, and consider brief mindfulness sessions to sustain this.`,
+  Medium: `<strong>Moderate tension detected ⚡</strong> — cortisol and heart rate are elevated. Try 5-min box breathing (4s in, hold 4s, out 4s). Aim for 7+ hrs sleep and reduce caffeine after 2pm.`,
+  High:   `<strong>Significant stress detected 🔴</strong> — multiple indicators are elevated. Rest immediately, hydrate, and practice slow diaphragmatic breathing. If readings persist, please consult a healthcare professional.`
+};
+const PRESETS = {
+  low:   {heart_rate:68,skin_conductance:2.0,cortisol_level:10,sleep_hours:7.5,breathing_rate:14,blood_pressure:115,body_temp:36.6,activity_level:7,mood_score:8},
+  medium:{heart_rate:84,skin_conductance:4.8,cortisol_level:19,sleep_hours:6.0,breathing_rate:18,blood_pressure:130,body_temp:37.0,activity_level:4,mood_score:5},
+  high:  {heart_rate:102,skin_conductance:8.0,cortisol_level:30,sleep_hours:4.5,breathing_rate:23,blood_pressure:148,body_temp:37.3,activity_level:2,mood_score:2}
+};
+
+function fillPreset(t) {
+  for(const [k,v] of Object.entries(PRESETS[t])) {
+    const el = document.getElementById(k);
+    if(el){ el.value=v; if(k==='mood_score'){ updateRange(el,'mood-val'); } }
+  }
+}
+
+async function analyze() {
+  const fields = ['heart_rate','skin_conductance','cortisol_level','sleep_hours',
+                  'breathing_rate','blood_pressure','body_temp','activity_level','mood_score'];
+  const payload = {};
+  for(const f of fields) payload[f] = parseFloat(document.getElementById(f).value);
+
+  const btn = document.getElementById('analyze-btn');
+  btn.textContent = '⏳ Analyzing...'; btn.classList.add('loading');
+
+  try {
+    const res  = await fetch('/api/predict', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(data.error) { alert('Error: '+data.error); return; }
+
+    const label = data.label;
+    const probs = data.probabilities;
+
+    // Card
+    const card = document.getElementById('result-card');
+    card.style.borderColor = COLORS[label];
+    card.style.boxShadow = `0 0 40px ${GLOWS[label]}`;
+    document.getElementById('rg').style.background =
+      `radial-gradient(ellipse at 50% 110%, ${GLOWS[label]}, transparent 70%)`;
+
+    const ew = document.getElementById('r-emoji');
+    ew.style.background = GLOWS[label];
+    ew.style.boxShadow = `0 0 24px ${GLOWS[label]}`;
+    ew.textContent = EMOJIS[label];
+
+    document.getElementById('r-label').textContent = label+' Stress';
+    document.getElementById('r-label').style.color = COLORS[label];
+    document.getElementById('r-conf').textContent =
+      `${data.confidence}% confidence · ${new Date().toLocaleTimeString()}`;
+
+    for(const lvl of ['Low','Medium','High']) {
+      const pct = Math.round((probs[lvl]||0)*100);
+      document.getElementById('p-'+lvl.toLowerCase()).textContent = pct+'%';
+      document.getElementById('p-'+lvl.toLowerCase()).style.color = COLORS[lvl];
+      setTimeout(()=>{ document.getElementById('b-'+lvl.toLowerCase()).style.width=pct+'%'; },80);
+    }
+    document.getElementById('tips-box').innerHTML = TIPS[label];
+
+    // Store in session
+    const hist = JSON.parse(sessionStorage.getItem('stressHistory')||'[]');
+    hist.unshift({label,confidence:data.confidence,time:new Date().toLocaleTimeString(),hr:payload.heart_rate,cort:payload.cortisol_level,sleep:payload.sleep_hours});
+    sessionStorage.setItem('stressHistory', JSON.stringify(hist));
+    renderHist(hist.slice(0,5));
+
+  } catch(e) { alert('Request failed: '+e.message); }
+  finally { btn.textContent='🔍 Analyze Stress Level'; btn.classList.remove('loading'); }
+}
+
+function renderHist(hist) {
+  const ul = document.getElementById('hist-list');
+  if(!hist.length){ ul.innerHTML='<li class="empty-msg">No analyses yet this session</li>'; return; }
+  ul.innerHTML = '';
+  hist.forEach(h => {
+    const li = document.createElement('li');
+    li.className = 'hist-item';
+    li.innerHTML = `
+      <div class="hist-dot" style="background:${COLORS[h.label]};box-shadow:0 0 6px ${COLORS[h.label]}60"></div>
+      <div style="flex:1">
+        <div class="hist-main">HR: ${h.hr} bpm &nbsp;·&nbsp; Conf: ${h.confidence}%</div>
+        <div class="hist-time">${h.time}</div>
+      </div>
+      <span class="badge badge-${h.label==='Low'?'green':h.label==='Medium'?'yellow':'red'}">${h.label}</span>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+// Load existing history
+const existing = JSON.parse(sessionStorage.getItem('stressHistory')||'[]');
+if(existing.length) renderHist(existing.slice(0,5));
+</script>
+{% endblock %}

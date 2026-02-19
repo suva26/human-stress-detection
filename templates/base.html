@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}Human Stress Level Detection{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand">
+      <div class="brand-icon">🧠</div>
+      <div class="brand-text">
+        <span class="brand-name">Human Stress Level Detection</span>
+        <span class="brand-sub">ML · Random Forest · 500K Samples</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/"           class="nav-link {% if request.endpoint=='home' %}active{% endif %}">Home</a>
+      <a href="/detect"     class="nav-link {% if request.endpoint=='detect' %}active{% endif %}">Detect</a>
+      <a href="/model-info" class="nav-link {% if request.endpoint=='model_info' %}active{% endif %}">Model</a>
+      <a href="/results"    class="nav-link {% if request.endpoint=='results' %}active{% endif %}">Results</a>
+    </div>
+    <button class="nav-cta" onclick="location.href='/detect'">Start Detection →</button>
+  </div>
+</nav>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Human Stress Level Detection &nbsp;·&nbsp; Random Forest Classifier &nbsp;·&nbsp; 500,000 Training Samples</span>
+    <span style="color:var(--accent)">Accuracy: {{ meta.accuracy }}%</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

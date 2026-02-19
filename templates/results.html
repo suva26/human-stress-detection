@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Results — Human Stress Level Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+.results-page { padding: 40px 0 80px; }
+.dash-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.dash-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px;
+  transition: border-color .3s;
+}
+.dash-card:hover { border-color: var(--border-h); }
+.dash-val { font-size: 36px; font-weight: 900; letter-spacing: -.03em; }
+.dash-lbl { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--muted); margin-top: 5px; letter-spacing: .07em; }
+
+.dist-section, .hist-section {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 30px; margin-bottom: 22px;
+}
+.dist-cols { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 28px; }
+.dist-col { text-align: center; }
+.dist-bar-wrap { height: 140px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 10px; }
+.dist-bar {
+  width: 52px; border-radius: 8px 8px 0 0;
+  transition: height 1.2s cubic-bezier(.2,.8,.3,1); height: 0px;
+  position: relative;
+}
+.dist-bar::after {
+  content: attr(data-label);
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 700; font-family: 'Space Mono', monospace; white-space: nowrap;
+}
+.dist-lbl  { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.dist-cnt  { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--muted); }
+
+.no-data-msg { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--muted); text-align: center; padding: 48px; }
+
+@media(max-width:860px){ .dash-grid{grid-template-columns:1fr 1fr;} .dist-cols{grid-template-columns:1fr;} }
+@media(max-width:520px){ .dash-grid{grid-template-columns:1fr 1fr;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+<div class="results-page">
+  <div class="page-hdr fade-up" style="margin-bottom:32px">
+    <h1 style="font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.03em">Results Dashboard</h1>
+    <p style="font-size:13px;color:var(--muted2);font-family:'Space Mono',monospace;margin-top:8px">// Session analytics · all predictions tracked in this browser session</p>
+  </div>
+
+  <div class="dash-grid fade-up delay-1">
+    <div class="dash-card"><div class="dash-val" style="color:var(--accent)"   id="d-total">0</div><div class="dash-lbl">Total Analyses</div></div>
+    <div class="dash-card"><div class="dash-val" id="d-last" style="color:var(--muted2)">—</div><div class="dash-lbl">Last Result</div></div>
+    <div class="dash-card"><div class="dash-val" id="d-common" style="color:var(--accent2)">—</div><div class="dash-lbl">Most Common</div></div>
+    <div class="dash-card"><div class="dash-val" style="color:var(--green)">{{ meta.accuracy }}%</div><div class="dash-lbl">Model Accuracy</div></div>
+  </div>
+
+  <div class="dist-section fade-up delay-2">
+    <div class="panel-head">Prediction Distribution</div>
+    <div class="dist-cols" id="dist-cols">
+      <div class="dist-col">
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" id="db-low" data-label="0%" style="background:linear-gradient(to top,rgba(0,245,160,.25),var(--green))"></div>
+        </div>
+        <div class="dist-lbl" style="color:var(--green)">😌 Low</div>
+        <div class="dist-cnt" id="dc-low">0 predictions</div>
+      </div>
+      <div class="dist-col">
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" id="db-med" data-label="0%" style="background:linear-gradient(to top,rgba(255,209,102,.25),var(--yellow))"></div>
+        </div>
+        <div class="dist-lbl" style="color:var(--yellow)">😐 Medium</div>
+        <div class="dist-cnt" id="dc-med">0 predictions</div>
+      </div>
+      <div class="dist-col">
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" id="db-high" data-label="0%" style="background:linear-gradient(to top,rgba(255,71,87,.25),var(--red))"></div>
+        </div>
+        <div class="dist-lbl" style="color:var(--red)">😰 High</div>
+        <div class="dist-cnt" id="dc-high">0 predictions</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hist-section fade-up delay-3">
+    <div class="panel-head">Full Prediction History</div>
+    <div id="hist-content">
+      <div class="no-data-msg">No analyses yet — go to the <a href="/detect" style="color:var(--accent)">Detect page</a> to run your first analysis</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const COLORS = {Low:'#00f5a0', Medium:'#ffd166', High:'#ff4757'};
+
+function renderDashboard() {
+  const hist = JSON.parse(sessionStorage.getItem('stressHistory') || '[]');
+  const total = hist.length;
+
+  document.getElementById('d-total').textContent = total;
+
+  if(!total) return;
+
+  const last = hist[0];
+  document.getElementById('d-last').textContent  = last.label;
+  document.getElementById('d-last').style.color  = COLORS[last.label];
+
+  const counts = {Low:0, Medium:0, High:0};
+  hist.forEach(h => counts[h.label]++);
+  const most = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('d-common').textContent = most[0];
+  document.getElementById('d-common').style.color = COLORS[most[0]];
+
+  // Dist bars
+  const maxC = Math.max(...Object.values(counts), 1);
+  [['Low','low'],['Medium','med'],['High','high']].forEach(([lvl,key]) => {
+    const cnt = counts[lvl];
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    const h   = Math.round(cnt/maxC*130);
+    const bar = document.getElementById('db-'+key);
+    bar.setAttribute('data-label', pct+'%');
+    setTimeout(()=>{ bar.style.height = h+'px'; }, 200);
+    document.getElementById('dc-'+key).textContent = cnt+' prediction'+(cnt!==1?'s':'');
+  });
+
+  // Table
+  const tableHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Time</th><th>Result</th><th>Confidence</th>
+          <th>Heart Rate</th><th>Cortisol</th><th>Sleep</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${hist.map((h,i) => `
+          <tr>
+            <td style="color:var(--muted)">${hist.length - i}</td>
+            <td class="mono">${h.time}</td>
+            <td><span class="badge badge-${h.label==='Low'?'green':h.label==='Medium'?'yellow':'red'}">${h.label}</span></td>
+            <td style="color:${COLORS[h.label]};font-family:'Space Mono',monospace;font-size:12px">${h.confidence}%</td>
+            <td class="mono">${h.hr} bpm</td>
+            <td class="mono">${h.cort} µg/dL</td>
+            <td class="mono">${h.sleep} hrs</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  document.getElementById('hist-content').innerHTML = tableHTML;
+}
+
+renderDashboard();
+</script>
+{% endblock %}

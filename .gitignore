@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env
+venv/
+env/
+.venv/
+.DS_Store
+*.log
+instance/
+.pytest_cache/
+dist/
+build/
+
+# DO NOT ignore pkl — Render needs it!
+# models/stress_model.pkl  ← keep this commented out
